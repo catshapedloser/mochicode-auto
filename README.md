@@ -1,50 +1,94 @@
 # MochiCode Auto
 
-MochiCode Auto is an evidence-driven workflow router for Codex on Windows. You give Codex the real goal once. The workflow keeps strong tasks direct, delegates only work that can repay the handoff cost, and activates critics or durable state only when their trigger is present.
+MochiCode Auto helps Codex decide when a second agent is worth the overhead. It keeps tightly connected work with one agent and splits independent tasks only when each result can be checked separately.
 
-The main lesson from the benchmark work is simple: **more agents are not automatically better**. Direct GPT-5.6 Sol High was often faster, cheaper, and better than elaborate orchestration. MochiCode therefore preserves direct Sol behavior by default and adds bounded workers only when the task divides cleanly.
+[Windows beta](https://github.com/catshapedloser/mochicode-auto/releases/tag/v0.1.6) · [Benchmarks](#what-the-benchmarks-showed) · [Architecture](docs/ARCHITECTURE.md)
 
-## Current routing
+## Choose a version
 
-The 2026-09-02 decision benchmark confirmed direct Sol as the base route and rejected automatic fan-out plus always-on debug/TDD ceremony. Follow-up research and the v0.1.2 security pilot replaced the ordinary three-judge gate with one evidence-bound fresh verifier; three judges remain exceptional. See [the benchmark record](docs/ROUTING-BENCHMARK-20260902.md) and [research record](docs/AGENT-WORKFLOW-RESEARCH-20260902.md).
+| Version | Best for | Model selection |
+| --- | --- | --- |
+| [v0.1.6 release](https://github.com/catshapedloser/mochicode-auto/releases/tag/v0.1.6) | Installing on Windows | Preserves your selected model and effort, including Astra. |
+| [Main branch](.codex-plugin/plugin.json) | Reproducing the v0.1.4 experiments | Uses the earlier Sol and Luna routing rules described below. |
 
-```text
-trivial conversation or one obvious action
-  -> current parent, no workflow ceremony
+## Install the Windows release
 
-substantive, visual, architectural, coupled, or debugging work
-  -> direct GPT-5.6 Sol High
+Use PowerShell 7, Python 3.13 or newer, Git, GitHub CLI and Codex CLI with your existing ChatGPT sign-in. The installer changes local Codex settings. Back up your configuration, instructions, roles and skills, then close Codex desktop.
 
-sizable independent implementation leaf with executable checks
-  -> one real GPT-5.6 Luna Medium child
-  -> Luna Max only after failed acceptance or proven difficulty
+In a new folder, download the release and verify its GitHub attestation.
 
-two or more frozen, disjoint leaves with a concrete expected critical-path saving
-  -> Sol-led fan-out, starting with two workers
-  -> normally no more than three live workers per wave
-
-observable risk or quality gate -> one fresh evidence-bound Sol verifier -> one adjudication -> at most one repair
-
-explicit Manager Mode implementation request
-  -> Sol manager plus one direct non-spawning Sol High child
-  -> independent parent verification, rotation, parking, stop/resume, and one replan
-
-qualifying automatic candidate -> shadow classification only until matched promotion
-
-experimental controller -> explicit selection only after promotion gates pass
+```powershell
+gh release download v0.1.6 --repo catshapedloser/mochicode-auto --pattern 'MochiCode-Auto-0.1.6.zip'
+gh attestation verify .\MochiCode-Auto-0.1.6.zip --repo catshapedloser/mochicode-auto
 ```
 
-Native work has one writer per file or shared state. Delegation depth is one, primary Sol parent to child, and children cannot delegate. Automatic fan-out starts with two and never exceeds three live workers; eight is only a host ceiling.
+Stop if verification fails. Extract the ZIP into a fresh directory and follow the [installation guide for this tag](https://github.com/catshapedloser/mochicode-auto/blob/v0.1.6/portable/docs/INSTALL-FROM-GITHUB.md). Run the extracted package verifier before installing. The release has separate commands for new installations and upgrades.
 
-Delegated implementation leaves use a typed JSON completion receipt. The bundled validator rejects missing acceptance evidence, unowned or unsafe paths, contradictory command exits, truncation markers, and fake `COMPLETED` claims. One malformed receipt gets one format-only correction attempt. This makes handoffs inspectable, but it does not replace parent verification or a risk-triggered fresh verifier.
+Start a fresh session after installation. Check that the expected workflow loaded and that your model and effort settings stayed intact.
 
-## Manager Mode
+## How routing works
 
-Write `[MOCHICODE_MANAGER]` or ask to execute in Manager Mode to force the beta. Mentioning it in research, review, or planning does not activate it. Automatic classification is shadow-only until matched promotion. A qualifying candidate requires implementation, 3 to 6 phases, a wave-one runnable slice, at least 6 production files across 2 components, complete phase and final oracles, frozen decisions, one sequential writer, confirmed child controls, no proven fan-out advantage, and no need for the heavier controller.
+For a change to one parser and its tests, one agent can keep both in context. For two unrelated adapters with independent tests, separate workers may save time. The parent checks each result before combining the changes.
 
-The Sol manager owns direction and does not edit production code while exactly one direct `mochicode_manager_implementer` Sol High child owns all phases sequentially. Its custom agent disables multi-agent capability so it cannot spawn. Other memory, browser, and unrelated-path limits remain behavioral instructions backed by parent evidence checks, not OS isolation. The crash-recoverable local ledger keeps 3 to 12 explicit phases outside the repository, selects one breadth-first phase, binds child receipts to the exact phase, thread, and revisions, requires independent parent verification, rotates after one failure, parks after two attempts or a repeated fingerprint, supports stop/resume, and permits one replan. Child failure before writing falls back to direct Sol.
+| Work on the v0.1.4 branch | Route |
+| --- | --- |
+| One obvious action | Stay with the current agent. |
+| Design, debugging or tightly coupled changes | Use Sol High directly. |
+| One independent implementation with executable checks | Give Luna Medium the bounded task. Escalate only if needed. |
+| Two or more independent tasks with a clear time saving | Start with two workers and cap the group at three. |
+| A consequential result needs review | Use one fresh verifier, review the evidence and allow one repair. |
 
-In the [September 4 matched benchmark](docs/MANAGER-MODE-BENCHMARK-20260904.md), one blind AI judge preferred Manager Mode 9.0 to 8.4, but it used 3.33 times total input and 1.48 times wall time. It therefore remains explicit-only while automatic candidates are logged in shadow.
+Each file has one writer. Workers cannot delegate further. The parent checks completion records against the assigned paths, command results and acceptance criteria. The experimental controller is opt-in.
+
+## What the benchmarks showed
+
+These were local paired experiments with earlier model configurations. They measure the tested tasks and do not predict v0.1.6 performance.
+
+| Experiment | Direct run | With workers |
+| --- | --- | --- |
+| Small coding task | 67 seconds | 133 seconds with one worker |
+| Visual task | 6.34 minutes | 13.22 minutes with a team |
+| Game task | 9.28 minutes | 11.14 minutes with eight workers |
+
+The game run used 3.36 times as many tokens with workers and had more integration defects. In a separate review experiment, three judges caught two defects that the unchecked run missed. These results informed the choice to request independent review selectively.
+
+[Paired runs and limitations](docs/ADAPTIVE-ROUTING-BENCHMARK-20260901.md) · [Routing decisions](docs/ROUTING-BENCHMARK-20260902.md) · [Workflow research](docs/AGENT-WORKFLOW-RESEARCH-20260902.md)
+
+## Work with the main branch
+
+<details>
+<summary>Install and test the earlier Sol and Luna workflow</summary>
+
+Use this source path for the v0.1.4 baseline. Use a separate test environment if you already have a newer installation. The `-DirectFirst` option selects the earlier routing policy.
+
+```powershell
+git clone https://github.com/catshapedloser/mochicode-auto.git
+cd mochicode-auto
+pwsh -NoProfile -File .\install.ps1 -ConfirmInstall -DirectFirst
+python .\scripts\mochicode.py doctor
+```
+
+The installer creates a timestamped backup. For an existing baseline installation, review the backup and use `-UpdateExisting` with the install command. Start a fresh Codex task with GPT-5.6 Sol High.
+
+### Validate locally
+
+```powershell
+python -m unittest tests.test_routing tests.test_adaptive_config tests.test_agent_adapter tests.test_capabilities
+python -m unittest tests.test_package.PackageTests.test_portable_python_launchers_select_one_executable
+python .\scripts\mochicode.py doctor
+git diff --check
+```
+
+</details>
+
+<details>
+<summary>Use Manager Mode or control a project run</summary>
+
+Request Manager Mode explicitly with `[MOCHICODE_MANAGER]`. A Sol manager directs one implementation agent through sequential phases and checks each result. The local ledger records progress outside the repository, supports stop and resume, and parks work after repeated failures. Automatic classification only records candidates.
+
+In the [matched benchmark](docs/MANAGER-MODE-BENCHMARK-20260904.md), one blind AI judge scored Manager Mode 9.0 versus 8.4 for the direct run. Manager Mode used 3.33 times as much input and took 1.48 times as long.
+
+Replace the sample paths and revision placeholders with your own values.
 
 ```powershell
 python scripts\mochicode.py manager classify --facts C:\path\to\manager-facts.json --json
@@ -54,66 +98,26 @@ python scripts\mochicode.py manager stop --run-root C:\path\to\state
 python scripts\mochicode.py manager resume --run-root C:\path\to\state
 ```
 
-## What the measurements showed
+### Project run
 
-These are local paired experiments, not OpenAI or SWE-bench leaderboard scores.
-
-| Comparison | Direct route | Orchestrated route | Observed result |
-| --- | ---: | ---: | --- |
-| Tiny coding task | Sol High: 315,817 tokens, 67 sec | Sol + real Luna Medium: 574,391 tokens, 133 sec | Direct used 45% fewer tokens, took about half the time, and produced 7 tests versus 6 |
-| Visual task | Sol High: 1,203,669 tokens, 6.34 min | Terra + Sol + Luna: 2,461,020 tokens, 13.22 min | Direct was the human visual winner |
-| Game task | Sol High: 1,420,299 tokens, 9.28 min | Sol + eight Luna workers: 4,773,666 tokens, 11.14 min | Fan-out used 3.36 times the tokens, was 20% slower, and had worse integration defects |
-| Routine isolated code | Luna Medium: 162,289 tokens, 0.93 min | Luna Max: 168,963 tokens, 1.64 min | Medium passed 8/8 tests; Max passed 7/7 with no quality gain |
-| Final matched build | Stock Sol High: 2,672,996 tokens, 10.06 min | Automatic router: 2,722,738 tokens, 10.88 min | Router correctly stayed direct, but did not earn a quality promotion over stock |
-
-The complete table, negative results, test counts, human judgments, and limitations are in [the benchmark record](docs/ADAPTIVE-ROUTING-BENCHMARK-20260901.md).
-
-### September 2 decision benchmark
-
-| Question | Lean route | Added mechanism | What happened |
-| --- | ---: | ---: | --- |
-| Two-worker crossover | Direct Sol: 335,605 tokens, 220 sec | Sol + 2 Luna: 1,714,210 tokens, 483 sec | Workers used 5.108× tokens, took 2.193× longer, and needed repair |
-| Mandatory debugging/TDD | Stock Sol: 236,099 tokens, 89 sec | Debug/TDD: 475,674 tokens, 108 sec | Both passed 20/20; ceremony used 2.015× tokens with no quality gain |
-| Consequential judge gate | No gate: 3,704,402 tokens, 327 sec | 3 judges + Sol: 8,231,527 tokens, 557 sec | Gate cost 2.222× tokens but uniquely caught two technical defects |
-
-The [September 2 benchmark record](docs/ROUTING-BENCHMARK-20260902.md) contains the frozen methodology, limitations, and promotion decisions.
-
-## Requirements
-
-- Windows 11 or a supported Windows release
-- Codex CLI and Codex desktop access
-- Saved ChatGPT subscription authentication
-- Python 3.13 or newer. Python 3.11 and 3.12 cannot satisfy the required Codex Windows verifier sandbox gate.
-- Git
-- PowerShell 7 recommended
-
-MochiCode does not require an API key and does not add an MCP server. It does not fall back to paid API billing.
-
-## Install
-
-### From Git
+Put the exact request in a temporary text file outside the target repository, then run:
 
 ```powershell
-git clone https://github.com/anawhiskers/mochicode-auto.git
-cd mochicode-auto
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -ConfirmInstall -DirectFirst
+python scripts\mochicode.py run --project C:\path\to\repo --goal-file C:\path\to\goal.md --backend codex
 ```
 
-The installer creates a timestamped backup before changing an existing installation. Updating an existing copy is explicit:
+Inspect or control it with:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -UpdateExisting -ConfirmInstall -DirectFirst
+python scripts\mochicode.py status --run-root C:\path\to\run --verbose
+python scripts\mochicode.py stop --run-root C:\path\to\run
+python scripts\mochicode.py resume --run-root C:\path\to\run --continue-run --backend codex
 ```
 
-Run the doctor after installation:
+</details>
 
-```powershell
-python .\scripts\mochicode.py doctor
-```
-
-Then start a fresh Codex task with **GPT-5.6 Sol at High** and enter your normal request. No routing phrase is needed.
-
-## Other coding agents
+<details>
+<summary>Configure another coding agent</summary>
 
 The portable adapter can merge the model-neutral workflow into the documented Markdown instruction file for Codex, Claude, Kimi, Z.ai, or another coding agent. Audit first:
 
@@ -132,59 +136,14 @@ pwsh -NoProfile -File .\portable\install\agent-sync.ps1 -Agent generic -Target C
 
 The adapter does not copy credentials, login state, hooks, MCP endpoints, local plugin paths, or provider-specific model selections.
 
-## Safety and stopping rules
+</details>
 
-- One writer owns each file or shared state at a time.
-- Children never spawn grandchildren.
-- Workers receive bounded paths, acceptance checks, and evidence requirements.
-- Repeated failures change method instead of looping forever.
-- Human judgment is final for visual quality, usability, comprehension, and enjoyment.
-- Internal tool or child failures trigger recovery, not a false whole-project blocker.
-- Production, deployment, spending, destructive work, and difficult-to-reverse actions remain human gates.
-- The experimental controller never automatically merges into the source branch.
+<details>
+<summary>Inspect and test stored lessons</summary>
 
-## Validate locally
+The learning store records outcome metadata and recovery patterns. It rejects raw prompts and goals. A candidate lesson enters a prompt only during an explicit trial. Promotion requires evidence of repeat success, a negative control and either human approval or two independent positive runs.
 
-```powershell
-python -m unittest tests.test_routing tests.test_adaptive_config tests.test_agent_adapter tests.test_capabilities
-python -m unittest tests.test_package.PackageTests.test_portable_python_launchers_select_one_executable
-python .\scripts\mochicode.py doctor
-git diff --check
-```
-
-Official release ZIPs are built from the tagged commit by GitHub Actions and receive a Sigstore-backed GitHub artifact attestation. Verify the publisher and exact artifact before installation:
-
-```powershell
-gh attestation verify .\MochiCode-Auto-<version>.zip -R anawhiskers/mochicode-auto
-```
-
-The attestation proves which repository, workflow, and commit produced the ZIP. It does not prove the code is vulnerability-free, so the package manifest and local verifier remain required.
-
-## Updating the evidence
-
-Open a [workflow result](https://github.com/anawhiskers/mochicode-auto/issues/new?template=workflow-result.yml) when you test a new route. Include the original task, model and effort for every proven participant, acceptance result, total tokens, wall time, rework, integration defects, and human preference when applicable.
-
-Routing changes should be promoted only after a paired comparison shows equal or better accepted quality. Cost and speed break ties after quality passes.
-
-## Project run
-
-Put the exact request in a temporary text file outside the target repository, then run:
-
-```powershell
-python scripts\mochicode.py run --project C:\path\to\repo --goal-file C:\path\to\goal.md --backend codex
-```
-
-Inspect or control it with:
-
-```powershell
-python scripts\mochicode.py status --run-root C:\path\to\run --verbose
-python scripts\mochicode.py stop --run-root C:\path\to\run
-python scripts\mochicode.py resume --run-root C:\path\to\run --continue-run --backend codex
-```
-
-## Learning
-
-The learning store records bounded outcome metadata and lessons in separate append-only hash chains. Raw goals and prompts are rejected. A verified failure and recovery pair creates a fixed-taxonomy candidate. Candidates never enter ordinary model prompts; only an explicit trial can expose one, and the real runner records both the expected applicability and whether the provider actually applied it. Eligible trial evidence is copied into the trusted local learning store and bound to the SHA-256 of the Codex model-call receipt. Promotion reopens that receipt and verifies its bytes, backend, role, lesson state, exit status, timeout, and stop state; zero-cost stub or fabricated evidence cannot promote a lesson. Promotion requires a recorded positive recurrence, a separate successful negative-control task where the lesson stayed inactive, and either explicit human approval or two independent positive runs. Tampered chains are never retrieved or exported, and exports contain only redacted active lessons with known evidence references. Active lessons cannot change tests, criteria, verifier commands, budgets, retries, or safety gates. This is durable, evidence-gated prompt memory, not model-weight training.
+Lessons can influence prompts. They cannot change model weights, test criteria, budgets, retries or approval gates. See the [research notes](docs/RESEARCH.md) and [sync boundaries](docs/CLOUD-SYNC.md).
 
 ```powershell
 python scripts\mochicode.py lessons list --json
@@ -194,12 +153,12 @@ python scripts\mochicode.py lessons promote LESSON_ID --evidence POSITIVE_REF1 -
 python scripts\mochicode.py lessons retire LESSON_ID --reason "superseded"
 ```
 
-Detailed design and research decisions are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/RESEARCH.md](docs/RESEARCH.md).
+</details>
 
-Private Google Drive package sync uses the boundary described in [docs/CLOUD-SYNC.md](docs/CLOUD-SYNC.md).
+## Contribute evidence
 
-## Status
+[Report a workflow result](https://github.com/catshapedloser/mochicode-auto/issues/new?template=workflow-result.yml) with a sanitized task, model settings, elapsed time, token use, rework and acceptance results. Compare quality first, then speed and cost.
 
-Version `0.1.4` is an experimental beta. Direct Sol, bounded workers, explicit Manager Mode, typed receipts, and selective verification are usable. Automatic Manager selection remains shadow-only until the representative matched benchmark gates pass. The heavier controller remains opt-in and unpromoted.
+People retain final approval for deployment, spending, destructive actions and hard-to-reverse changes. The experimental controller never merges into the source branch automatically.
 
-Licensed under the [MIT License](LICENSE).
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
